@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>React Todo List</title>
+
+  <!-- Responsive -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== Global Styles ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #222;
+    }
+
+    .app-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px 26px 28px;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .stats {
+      font-size: 0.8rem;
+      color: #666;
+      text-align: right;
+    }
+
+    /* ===== Input Row ===== */
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-row input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(102, 126, 234, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: none;
+      opacity: 0.9;
+    }
+
+    /* ===== Filter Tabs ===== */
+    .filters {
+      display: flex;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .filter-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: #f5f5fa;
+      color: #777;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s;
+    }
+
+    .filter-chip.active {
+      background: rgba(102, 126, 234, 0.12);
+      color: #4b5fd3;
+      border-color: rgba(102, 126, 234, 0.4);
+      font-weight: 500;
+    }
+
+    /* ===== Todo List ===== */
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f7f7ff;
+      border: 1px solid #ececff;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .todo-item:hover {
+      background: #f0f0ff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(118, 75, 162, 0.08);
+    }
+
+    .todo-item.completed {
+      background: #f5f5f5;
+      border-style: dashed;
+      opacity: 0.8;
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #667eea;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .todo-text.completed {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .todo-meta {
+      font-size: 0.7rem;
+      color: #aaa;
+    }
+
+    .todo-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.8rem;
+      background: transparent;
+      color: #999;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(0, 0, 0, 0.04);
+      color: #444;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.delete {
+      color: #e57373;
+    }
+
+    .icon-btn.delete:hover {
+      background: rgba(244, 67, 54, 0.08);
+      color: #c62828;
+    }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #aaa;
+      padding: 18px 8px;
+    }
+
+    .empty-state span {
+      display: block;
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    /* ===== Footer ===== */
+    .app-footer {
+      margin-top: 6px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #bbb;
+    }
+
+    @media (max-width: 540px) {
+      .app-container {
+        margin: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React + ReactDOM from CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <!-- Babel so we can use JSX directly in browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- React Code -->
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    function TodoApp() {
+      const [todos, setTodos] = useState([]);
+      const [newTodo, setNewTodo] = useState("");
+      const [filter, setFilter] = useState("all"); // "all", "active", "done"
+
+      const handleAddTodo = () => {
+        const trimmed = newTodo.trim();
+        if (!trimmed) return;
+
+        const todo = {
+          id: Date.now(),
+          text: trimmed,
+          completed: false,
+          createdAt: new Date()
+        };
+        setTodos((prev) => [todo, ...prev]);
+        setNewTodo("");
+      };
+
+      const handleToggleTodo = (id) => {
+        setTodos((prev) =>
+          prev.map((t) =>
+            t.id === id ? { ...t, completed: !t.completed } : t
+          )
+        );
+      };
+
+      const handleDeleteTodo = (id) => {
+        setTodos((prev) => prev.filter((t) => t.id !== id));
+      };
+
+      const handleKeyPress = (e) => {
+        if (e.key === "Enter") {
+          handleAddTodo();
+        }
+      };
+
+      const filteredTodos = useMemo(() => {
+        if (filter === "active") return todos.filter((t) => !t.completed);
+        if (filter === "done") return todos.filter((t) => t.completed);
+        return todos;
+      }, [todos, filter]);
+
+      const total = todos.length;
+      const completedCount = todos.filter((t) => t.completed).length;
+
+      return (
+        <div className="app-container">
+          <div className="app-header">
+            <div>
+              <div className="app-title">
+                ✅ Todo Threads
+                <span className="pill">React</span>
+              </div>
+              <div className="stats">
+                {total === 0
+                  ? "No tasks yet"
+                  : `${completedCount} of ${total} completed`}
+              </div>
+            </div>
+          </div>
+
+          <div className="input-row">
+            <input
+              type="text"
+              placeholder="Add a new task and press Enter..."
+              value={newTodo}
+              onChange={(e) => setNewTodo(e.target.value)}
+              onKeyDown={handleKeyPress}
+            />
+            <button className="btn-primary" onClick={handleAddTodo}>
+              Add
+            </button>
+          </div>
+
+          <div className="filters">
+            <button
+              className={
+                "filter-chip " + (filter === "all" ? "active" : "")
+              }
+              onClick={() => setFilter("all")}
+            >
+              All
+            </button>
+            <button
+              className={
+                "filter-chip " + (filter === "active" ? "active" : "")
+              }
+              onClick={() => setFilter("active")}
+            >
+              Active
+            </button>
+            <button
+              className={
+                "filter-chip " + (filter === "done" ? "active" : "")
+              }
+              onClick={() => setFilter("done")}
+            >
+              Done
+            </button>
+          </div>
+
+          {filteredTodos.length === 0 ? (
+            <div className="empty-state">
+              <span>✨</span>
+              Start your first task and stay organized!
+            </div>
+          ) : (
+            <ul className="todo-list">
+              {filteredTodos.map((todo) => (
+                <li
+                  key={todo.id}
+                  className={
+                    "todo-item " + (todo.completed ? "completed" : "")
+                  }
+                >
+                  <input
+                    type="checkbox"
+                    checked={todo.completed}
+                    onChange={() => handleToggleTodo(todo.id)}
+                  />
+                  <div style={{ flex: 1 }}>
+                    <div
+                      className={
+                        "todo-text " +
+                        (todo.completed ? "completed" : "")
+                      }
+                    >
+                      {todo.text}
+                    </div>
+                    <div className="todo-meta">
+                      {todo.completed ? "Completed" : "Created"} at{" "}
+                      {todo.createdAt.toLocaleTimeString()}
+                    </div>
+                  </div>
+                  <div className="todo-actions">
+                    <button
+                      className="icon-btn delete"
+                      title="Delete"
+                      onClick={() => handleDeleteTodo(todo.id)}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="app-footer">
+            Built with HTML, CSS, JavaScript & React (frontend-only demo)
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<TodoApp />);
+  </script>
+</body>
+</html>
+
+
